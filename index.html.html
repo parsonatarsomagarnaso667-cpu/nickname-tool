@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>网名收藏馆 | 共享版·随机抽取</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(145deg, #1a1c2e 0%, #121420 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 750px;
+      background: rgba(18, 20, 34, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 2.5rem;
+      padding: 2rem 2rem 2.5rem;
+      box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #eaeef2;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      margin-bottom: 0.3rem;
+      background: linear-gradient(135deg, #f9d56e, #f8b042);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #a9b7cc;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      border-bottom: 1px dashed rgba(255,255,255,0.2);
+      padding-bottom: 1rem;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.85rem;
+      color: #6fdd8b;
+    }
+
+    .connection-status.offline {
+      color: #f08a5d;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6fdd8b;
+      display: inline-block;
+    }
+
+    .status-dot.offline {
+      background: #f08a5d;
+    }
+
+    .card {
+      background: rgba(12, 14, 24, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 1.8rem;
+      padding: 1.8rem;
+      margin-bottom: 1.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px -8px rgba(0,0,0,0.5);
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .input-field {
+      flex: 1 1 250px;
+      background: #1b1e2b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 2.5rem;
+      padding: 0.9rem 1.5rem;
+      font-size: 1rem;
+      color: #f0f4fa;
+      outline: none;
+      transition: all 0.25s;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .input-field:focus {
+      border-color: #f8b042;
+      box-shadow: 0 0 0 3px rgba(248, 176, 66, 0.25);
+    }
+
+    .input-field::placeholder {
+      color: #6f7a91;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #3a4058, #232738);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.85rem 1.8rem;
+      border-radius: 2.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #f0e9d8;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #4b516f, #2f3448);
+      border-color: rgba(248, 176, 66, 0.5);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5af4b, #e07c2c);
+      border: 1px solid #ffc876;
+      color: #1a1a1f;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f9c05a, #e88934);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #c44b4b, #8b2c2c);
+      border: 1px solid #d47878;
+      font-size: 0.8rem;
+      padding: 0.5rem 1.2rem;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #d85a5a, #a03333);
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      background: rgba(248, 176, 66, 0.18);
+      color: #f9d56e;
+      border-radius: 2rem;
+      padding: 0.3rem 1rem;
+      font-size: 0.85rem;
+      border: 1px solid rgba(248, 176, 66, 0.5);
+    }
+
+    .list-container {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      margin: 1.3rem 0 0.8rem;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .name-tag {
+      background: #252b3d;
+      padding: 0.35rem 1rem;
+      border-radius: 2rem;
+      color: #d9e2f0;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: 1px solid #4e5570;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .name-tag .delete-icon {
+      cursor: pointer;
+      opacity: 0.5;
+      font-size: 0.8rem;
+      transition: 0.2s;
+      margin-left: 0.2rem;
+    }
+
+    .name-tag .delete-icon:hover {
+      opacity: 1;
+      color: #f08a5d;
+    }
+
+    .result-box {
+      background: #0b0d17;
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      margin-top: 1rem;
+      border: 1px solid rgba(255, 200, 120, 0.4);
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.6);
+      word-break: break-all;
+      min-height: 60px;
+    }
+
+    .number-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 0.3rem;
+    }
+
+    .number-item {
+      background: #f5af4b;
+      color: #0f0f1a;
+      font-weight: 700;
+      font-size: 1.3rem;
+      width: 3.2rem;
+      height: 3.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #f8b042aa;
+      border: 2px solid #ffd78b;
+    }
+
+    .empty-message {
+      color: #7f8aa0;
+      font-style: italic;
+      padding: 0.8rem 0.3rem;
+      width: 100%;
+      text-align: center;
+    }
+
+    .loading-overlay {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    @media (max-width: 500px) {
+      .container { padding: 1.5rem; }
+      .btn { padding: 0.75rem 1.3rem; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="mainContainer">
+  <h1>✨ 网名藏馆</h1>
+  <div class="subtitle">☁️ 共享版 · 所有人共用一个收藏库</div>
+
+  <!-- 连接状态 -->
+  <div class="connection-status" id="connectionStatus">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">正在连接云端...</span>
+  </div>
+
+  <!-- 添加网名 -->
+  <div class="card">
+    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+      <span style="font-size:1.3rem;">📝</span>
+      <span style="font-weight:600; font-size:1.1rem;">添加网名</span>
+    </div>
+    <div class="input-group">
+      <input type="text" id="newNameInput" class="input-field" placeholder="输入网名，例如：清风挽发" autocomplete="off" />
+      <button id="addNameBtn" class="btn btn-primary">➕ 收藏</button>
+    </div>
+    <div style="margin-top:0.7rem; color:#b9c2d4; font-size:0.8rem; display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+      <span class="badge" id="nameCountDisplay">加载中...</span>
+      <button id="refreshBtn" class="btn btn-danger" style="font-size:0.75rem; padding:0.4rem 1rem;">🔄 刷新列表</button>
+      <span style="color:#8d99ae; font-size:0.75rem;">点击 ✕ 可删除网名</span>
+    </div>
+    <div class="list-container" id="nameListContainer">
+      <span class="empty-message">⏳ 加载中...</span>
+    </div>
+  </div>
+
+  <!-- 随机工具 -->
+  <div class="card">
+    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem;">
+      <span style="font-size:1.3rem;">🎲</span>
+      <span style="font-weight:600; font-size:1.1rem;">随机工具</span>
+    </div>
+    <div class="flex-row">
+      <button id="randomNamesBtn" class="btn">🎯 随机挑出10个网名</button>
+      <button id="randomNumbersBtn" class="btn">🔢 生成10个随机数字<br><small>(1000~10000)</small></button>
+    </div>
+    <div id="resultArea" class="result-box">
+      <span style="color:#a3adc8;">👆 点击上方按钮查看结果</span>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:0.8rem; color:#5b647b; font-size:0.75rem;">
+    ☁️ 数据存储在云端 · 所有人实时共享
+  </div>
+</div>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  (function() {
+    // ==================== 配置你的 Supabase ====================
+    // 把下面两行替换成你自己的 Supabase 项目信息
+    const SUPABASE_URL = 'https://grwvvmowinpzdzxrsvee.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_GKgWW1xwbNyTcq4UzKo1gQ_vCbZ6p1v';
+    // ===========================================================
+
+    let supabase;
+    let nicknames = [];
+    let isConnected = false;
+
+    // DOM 元素
+    const newNameInput = document.getElementById('newNameInput');
+    const addNameBtn = document.getElementById('addNameBtn');
+    const nameListContainer = document.getElementById('nameListContainer');
+    const nameCountDisplay = document.getElementById('nameCountDisplay');
+    const randomNamesBtn = document.getElementById('randomNamesBtn');
+    const randomNumbersBtn = document.getElementById('randomNumbersBtn');
+    const resultArea = document.getElementById('resultArea');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const connectionStatus = document.getElementById('connectionStatus');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const mainContainer = document.getElementById('mainContainer');
+
+    // ---------- 连接状态显示 ----------
+    function setConnectionState(connected) {
+      isConnected = connected;
+      if (connected) {
+        connectionStatus.className = 'connection-status';
+        statusDot.className = 'status-dot';
+        statusText.textContent = '🟢 云端已连接 · 数据实时共享';
+      } else {
+        connectionStatus.className = 'connection-status offline';
+        statusDot.className = 'status-dot offline';
+        statusText.textContent = '🔴 云端未连接 · 请检查配置';
+      }
+    }
+
+    // ---------- 初始化 Supabase ----------
+    function initSupabase() {
+      if (!SUPABASE_URL || SUPABASE_URL.includes('你的项目ID')) {
+        setConnectionState(false);
+        statusText.textContent = '⚠️ 请先配置 Supabase 连接信息';
+        nameListContainer.innerHTML = '<span class="empty-message" style="color:#f08a5d;">⚠️ 请打开代码，填入你的 Supabase URL 和 Key</span>';
+        return false;
+      }
+      try {
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        setConnectionState(true);
+        return true;
+      } catch(e) {
+        console.error('Supabase 初始化失败:', e);
+        setConnectionState(false);
+        return false;
+      }
+    }
+
+    // ---------- 从云端加载所有网名 ----------
+    async function loadNicknames() {
+      if (!supabase) return;
+      try {
+        mainContainer.classList.add('loading-overlay');
+        const { data, error } = await supabase
+          .from('nicknames')
+          .select('*')
+          .order('created_at', { ascending: true });
+
+        if (error) throw error;
+        nicknames = data || [];
+        renderNameList();
+        setConnectionState(true);
+      } catch(e) {
+        console.error('加载网名失败:', e);
+        setConnectionState(false);
+        nameListContainer.innerHTML = '<span class="empty-message" style="color:#f08a5d;">❌ 加载失败，请点击刷新重试</span>';
+      } finally {
+        mainContainer.classList.remove('loading-overlay');
+      }
+    }
+
+    // ---------- 添加网名到云端 ----------
+    async function addNickname(name) {
+      if (!supabase) {
+        alert('云端未连接，无法添加');
+        return false;
+      }
+      const trimmed = name.trim();
+      if (!trimmed) {
+        alert('请输入有效的网名 ⚠️');
+        return false;
+      }
+
+      // 检查是否已存在
+      if (nicknames.some(item => item.name === trimmed)) {
+        if (!confirm(`网名"${trimmed}"已存在，是否仍然添加？`)) return false;
+      }
+
+      try {
+        mainContainer.classList.add('loading-overlay');
+        const { error } = await supabase
+          .from('nicknames')
+          .insert([{ name: trimmed }]);
+
+        if (error) throw error;
+        // 重新加载
+        await loadNicknames();
+        return true;
+      } catch(e) {
+        console.error('添加失败:', e);
+        alert('添加失败，请检查网络连接');
+        return false;
+      } finally {
+        mainContainer.classList.remove('loading-overlay');
+      }
+    }
+
+    // ---------- 删除网名 ----------
+    async function deleteNickname(id, name) {
+      if (!supabase) return;
+      if (!confirm(`确定要删除"${name}"吗？`)) return;
+
+      try {
+        mainContainer.classList.add('loading-overlay');
+        const { error } = await supabase
+          .from('nicknames')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+        await loadNicknames();
+      } catch(e) {
+        console.error('删除失败:', e);
+        alert('删除失败，请重试');
+      } finally {
+        mainContainer.classList.remove('loading-overlay');
+      }
+    }
+
+    // ---------- 渲染网名列表 ----------
+    function renderNameList() {
+      nameListContainer.innerHTML = '';
+      if (!nicknames || nicknames.length === 0) {
+        nameListContainer.innerHTML = '<span class="empty-message">✨ 暂无网名，快添加几个吧</span>';
+        nameCountDisplay.textContent = '0 个网名';
+        return;
+      }
+
+      nicknames.forEach(item => {
+        const tag = document.createElement('span');
+        tag.className = 'name-tag';
+        tag.innerHTML = `
+          ${escapeHtml(item.name)}
+          <span class="delete-icon" data-id="${item.id}" data-name="${escapeHtml(item.name)}" title="删除">✕</span>
+        `;
+        nameListContainer.appendChild(tag);
+      });
+
+      // 绑定删除事件
+      document.querySelectorAll('.delete-icon').forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const id = this.getAttribute('data-id');
+          const name = this.getAttribute('data-name');
+          deleteNickname(id, name);
+        });
+      });
+
+      nameCountDisplay.textContent = `${nicknames.length} 个网名`;
+    }
+
+    // ---------- 随机挑选 ----------
+    function pickRandomNames(count = 10) {
+      if (!nicknames || nicknames.length === 0) {
+        return { names: [], message: '📭 收藏夹空空如也' };
+      }
+      const shuffled = [...nicknames];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      const take = Math.min(count, shuffled.length);
+      const selected = shuffled.slice(0, take);
+      const message = nicknames.length < count
+        ? `⚠️ 只有 ${nicknames.length} 个网名，已全部展示。`
+        : `🎉 随机抽选 ${take} 个网名：`;
+      return { names: selected, message };
+    }
+
+    function generateRandomNumbers(count = 10, min = 1000, max = 10000) {
+      const numbers = [];
+      for (let i = 0; i < count; i++) {
+        numbers.push(Math.floor(Math.random() * (max - min + 1)) + min);
+      }
+      return numbers;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ---------- 事件处理 ----------
+    function handleRandomNames() {
+      const { names, message } = pickRandomNames(10);
+      if (names.length === 0) {
+        resultArea.innerHTML = `<span style="color:#f4a261;">${message}</span>`;
+        return;
+      }
+      const namesHtml = names.map(n =>
+        `<span class="name-tag" style="font-size:0.95rem;">${escapeHtml(n.name)}</span>`
+      ).join(' ');
+      resultArea.innerHTML = `
+        <div style="margin-bottom:0.5rem; color:#f9d56e; font-weight:500;">${escapeHtml(message)}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">${namesHtml}</div>
+      `;
+    }
+
+    function handleRandomNumbers() {
+      const numbers = generateRandomNumbers(10, 1000, 10000);
+      const numbersHtml = numbers.map(n =>
+        `<span class="number-item">${n}</span>`
+      ).join('');
+      resultArea.innerHTML = `
+        <div style="margin-bottom:0.5rem; color:#f9d56e; font-weight:500;">🔢 随机数字 (1000~10000)：</div>
+        <div class="number-grid">${numbersHtml}</div>
+      `;
+    }
+
+    // ---------- 绑定事件 ----------
+    function bindEvents() {
+      addNameBtn.addEventListener('click', async () => {
+        const val = newNameInput.value;
+        const ok = await addNickname(val);
+        if (ok) { newNameInput.value = ''; newNameInput.focus(); }
+      });
+
+      newNameInput.addEventListener('keypress', async (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = newNameInput.value;
+          const ok = await addNickname(val);
+          if (ok) { newNameInput.value = ''; newNameInput.focus(); }
+        }
+      });
+
+      refreshBtn.addEventListener('click', () => loadNicknames());
+      randomNamesBtn.addEventListener('click', handleRandomNames);
+      randomNumbersBtn.addEventListener('click', handleRandomNumbers);
+    }
+
+    // ---------- 启动 ----------
+    async function init() {
+      const ok = initSupabase();
+      bindEvents();
+      if (ok) {
+        await loadNicknames();
+      }
+      resultArea.innerHTML = '<span style="color:#a3adc8;">👆 点击上方按钮查看结果</span>';
+      newNameInput.focus();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+</script>
+</body>
+</html>
