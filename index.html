@@ -254,31 +254,55 @@
       word-break: break-all; min-height: 60px;
     }
 
+    /* 数字网格 - 修复版 */
     .number-grid {
-      display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.3rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+      justify-content: flex-start;
     }
 
     .number-item {
       background: #f5af4b;
-      color: #0f0f1a; font-weight: 700; font-size: 1.3rem;
-      width: 3.2rem; height: 3.2rem;
-      display: flex; align-items: center; justify-content: center;
+      color: #0f0f1a;
+      font-weight: 700;
+      font-size: 1.1rem;
+      min-width: 3.5rem;
+      height: 3.5rem;
+      padding: 0 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 50%;
       box-shadow: 0 0 15px #f8b042aa;
       border: 2px solid #ffd78b;
       cursor: pointer;
       transition: all 0.2s;
       user-select: none;
+      text-align: center;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .number-item:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 20px #f8b042;
+      transform: scale(1.08);
+      box-shadow: 0 0 22px #f8b042;
+      z-index: 2;
     }
 
     .number-item:active {
       transform: scale(0.95);
       background: #ffd78b;
+    }
+
+    /* 5位数以上用椭圆 */
+    .number-item.large {
+      border-radius: 2rem;
+      min-width: 4.2rem;
+      padding: 0 0.8rem;
     }
 
     .empty-message {
@@ -304,6 +328,11 @@
     @media (max-width: 500px) {
       .container { padding: 1.5rem; }
       .btn { padding: 0.75rem 1.3rem; font-size: 0.9rem; }
+      .number-item {
+        min-width: 3rem;
+        height: 3rem;
+        font-size: 0.95rem;
+      }
     }
   </style>
 </head>
@@ -428,13 +457,11 @@
     const numMax = document.getElementById('numMax');
     const numCount = document.getElementById('numCount');
 
-    // 折叠面板
     importToggle.addEventListener('click', () => {
       importBody.classList.toggle('open');
       importArrow.textContent = importBody.classList.contains('open') ? '▼' : '▶';
     });
 
-    // Toast 提示
     function showToast(msg) {
       const toast = document.createElement('div');
       toast.className = 'copy-toast';
@@ -443,13 +470,11 @@
       setTimeout(() => toast.remove(), 1800);
     }
 
-    // 复制到剪贴板
     async function copyToClipboard(text) {
       try {
         await navigator.clipboard.writeText(text);
         showToast('✅ 已复制：' + text);
       } catch(e) {
-        // 降级方案
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -615,7 +640,11 @@
       return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    // ========== 随机抽取网名 ==========
+    // 判断数字位数，5位及以上用椭圆样式
+    function getNumberClass(num) {
+      return String(num).length >= 5 ? ' large' : '';
+    }
+
     function handleRandomNames() {
       const { names, message } = pickRandomNames(10);
       if (names.length === 0) {
@@ -631,7 +660,6 @@
       `;
     }
 
-    // ========== 随机数字 ==========
     function handleRandomNumbers() {
       const min = parseInt(numMin.value) || 1000;
       const max = parseInt(numMax.value) || 10000;
@@ -641,7 +669,7 @@
       const realCount = Math.min(Math.max(count, 1), 100);
       const numbers = generateRandomNumbers(realCount, realMin, realMax);
       const numbersHtml = numbers.map(n =>
-        `<span class="number-item" onclick="window._copyNumber && window._copyNumber('${n}')" title="点击复制">${n}</span>`
+        `<span class="number-item${getNumberClass(n)}" onclick="window._copyNumber && window._copyNumber('${n}')" title="点击复制">${n}</span>`
       ).join('');
       randomNumbersResult.innerHTML = `
         <div style="margin-bottom:0.5rem; color:#f9d56e; font-weight:500;">🔢 随机数字 (${realMin}~${realMax}) × ${realCount}：</div>
@@ -689,7 +717,6 @@
       randomNumbersBtn.addEventListener('click', handleRandomNumbers);
     }
 
-    // 暴露复制函数到全局
     window._copyName = function(name) { copyToClipboard(name); };
     window._copyNumber = function(num) { copyToClipboard(String(num)); };
 
